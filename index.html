@@ -540,6 +540,54 @@ h1,h2,.title{text-wrap:balance}.lead{text-wrap:pretty}
   .more a.item:hover .t,.scard:hover,.tiles li:hover,.sw:hover,.link:hover span,.badge:hover .arr{transform:none}
   .pc.in:hover{transform:translateY(var(--y,0px)) rotate(var(--r,0deg))}
 }
+
+/* round 5: phone hero + moving photos */
+.js .gal .ph img,.js .pc img,.js .portrait{clip-path:inset(0 0 100% 0)}
+.js .gal .ph img{transition:transform 500ms var(--ease-out),clip-path 900ms var(--ease-out);scale:1.1}
+.js .pc img{transition:clip-path 900ms var(--ease-out)}
+.js .portrait.rv{transition:opacity 500ms var(--ease-out),transform 500ms var(--ease-out),clip-path 900ms var(--ease-out)}
+.js .gal figure.in .ph img,.js .pc.in img,.js .portrait.in{clip-path:inset(0)}
+.pc{animation:fl 7s ease-in-out infinite alternate}
+.pc:nth-child(2){animation-delay:-2s}.pc:nth-child(3){animation-delay:-4s}.pc:nth-child(4){animation-delay:-6s}
+@keyframes fl{to{translate:0 -8px}}
+.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.js .gal .ph img,.js .pc img,.js .portrait{clip-path:none}.pc{animation:none}}
+@media (max-width:899px){
+  .hero{padding-top:0}
+  .hero .wrap.hero-grid{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:0;padding-bottom:0}
+  .hero-copy{display:contents}
+  .hero .hero-visual{order:1;width:auto;margin:0 calc(var(--pad)*-1);padding:0}
+  .hero .stage{height:clamp(420px,62svh,580px);border-radius:0;background:none;perspective:none}
+  .hero .frame{width:100%!important;height:100%!important;transition:none!important;transform:none!important}
+  .hero .frame::after,.hero .hd,.hero .fname,.hero .dim,.hero .cur,.hero .sizes{display:none}
+  .hero .ph2{border-radius:0}
+  .hero .ph2::after{content:"";position:absolute;inset:auto 0 0;height:65%;background:linear-gradient(to top,var(--ground) 8%,transparent);pointer-events:none}
+  .hero .stage .badge{left:auto;right:20px;top:16px;bottom:auto;width:84px;height:84px}
+  .hero h1{order:2;position:relative;z-index:2;margin-top:-132px;font-size:44px;line-height:1}
+  .hero .lead.sleek{order:3;margin-top:24px}
+  .hero .actions{order:4;margin-top:24px}
+  .hero .marq{margin-top:40px}
+}
+
+/* polaroids: staggered drop-in, scroll parallax (--py), pointer tilt + lift + glare (JS springs), siblings recede */
+.js .pc.rv{transform:translateY(calc(var(--y,0px) + 44px)) rotate(calc(var(--r,0deg) + 7deg))}
+.js .pc.rv.in:not(.set){transition:opacity 600ms var(--ease-out),transform 800ms var(--ease-out)}
+.pc.set{transition:opacity 200ms ease}
+@keyframes fl{from{translate:0 var(--py,0px)}to{translate:0 calc(var(--py,0px) - 8px)}}
+.pc::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;opacity:0;transition:opacity 200ms ease;background:radial-gradient(240px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.34),transparent 65%)}
+.pc.hot{z-index:3;animation-play-state:paused}.pc.hot::after{opacity:1}
+@media (hover:hover) and (pointer:fine){.js :is(.reel,.duo):has(.pc.hot) .pc:not(.hot){opacity:.55}}
+
+/* reel v2: readable captions, depth, route drawn by scroll with a rider dot */
+.pc{box-shadow:0 12px 24px -12px rgba(0,0,0,.7)}
+.pc figcaption{text-wrap:balance;min-height:64px;box-sizing:border-box}
+.route{z-index:2}
+.route path{transition:none;stroke-width:2.5}
+.rider{position:absolute;left:0;top:0;z-index:3;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(200,243,29,.22);pointer-events:none;opacity:0;transition:opacity 200ms ease;will-change:transform}
+.rider.on{opacity:1}
+.pc:focus-visible{outline-offset:6px}
+@media (min-width:900px){.pc{margin-left:-8px}.road{padding-bottom:112px}}
+@media (hover:hover) and (pointer:fine){.js :is(.reel,.duo):has(.pc.hot) .pc:not(.hot){opacity:.7}}
 </style>
 </head>
 <body>
@@ -904,7 +952,7 @@ let hr=new Date().getHours();if(hr<5)hr+=24;
 const hi=document.getElementById('heroImg'),cap=document.getElementById('heroCap');
 {const f=gi[5],o=f.querySelector('img');hi.src=o.src;hi.alt=o.alt;cap.textContent=f.querySelector('figcaption').textContent}
 document.querySelectorAll('.pc').forEach(f=>{const g=gi[f.dataset.g],i=f.querySelector('img'),o=g.querySelector('img');i.src=o.src;i.alt=o.alt;if(f.dataset.pos)i.style.objectPosition=f.dataset.pos;f.querySelector('figcaption').textContent=g.querySelector('figcaption').textContent});
-document.getElementById('mp').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Play animations':'Pause animations');heroEl.classList.toggle('paused',on)});
+document.getElementById('mp').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Play animations':'Pause animations');heroEl.classList.toggle('paused',on);document.documentElement.classList.toggle('paused',on)});
 h1.setAttribute('aria-label',h1.textContent.replace(/\s+/g,' ').trim());
 if(!reduce){
   let n=0;
@@ -972,6 +1020,41 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   document.documentElement.addEventListener('pointerleave',hide);
   addEventListener('scroll',hide,{passive:true});
 }
+
+/* photos: scroll parallax (gallery), pointer tilt (portrait), pause all idle motion */
+const pxI=[...document.querySelectorAll('.gal .ph img')],pxV=new Set();let pxT=0;
+const pxO=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?pxV.add(e.target):pxV.delete(e.target)),{rootMargin:'100px'});
+pxI.forEach(i=>pxO.observe(i));
+const pxU=()=>{pxT=0;pxV.forEach(i=>{const r=i.parentElement.getBoundingClientRect(),o=Math.max(-16,Math.min(16,((r.top+r.height/2)/innerHeight-.5)*-32));i.style.translate='0 '+o.toFixed(1)+'px'})};
+if(!reduce)addEventListener('scroll',()=>{if(!pxT)pxT=requestAnimationFrame(pxU)},{passive:true});
+if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches)document.querySelectorAll('.portrait').forEach(el=>{
+  el.addEventListener('pointermove',e=>{if(!el.classList.contains('in'))return;const r=el.getBoundingClientRect();el.style.transform=`perspective(900px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*8}deg)`});
+  el.addEventListener('pointerleave',()=>{el.style.transform=''})});
+
+/* polaroids: pointer springs (tilt, lift, glare), scroll parallax by depth */
+{const cards=[...document.querySelectorAll('.pc')],fine=matchMedia('(hover:hover) and (pointer:fine)').matches,st=new Map();let raf=0,last=0,pT=0;
+cards.forEach(c=>c.addEventListener('transitionend',e=>{if(e.propertyName==='transform'&&c.classList.contains('in'))c.classList.add('set')}));
+const tick=t=>{const f=1-Math.exp(-Math.min(40,t-last)/75);last=t;
+  st.forEach((s,c)=>{let busy=false;for(const k in s.t){const d=s.t[k]-s[k];s[k]+=d*f;if(Math.abs(d)>.01)busy=true}
+    c.style.transform=`translateY(${s.y+s.l}px) rotate(${s.rr}deg) perspective(800px) rotateX(${s.rx}deg) rotateY(${s.ry}deg) scale(${s.sc})`;
+    if(!busy&&!c.classList.contains('hot')){c.style.transform='';st.delete(c)}});
+  raf=st.size?requestAnimationFrame(tick):0};
+const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+if(fine&&!reduce)cards.forEach(c=>{let R,s;const cs=getComputedStyle(c),y=parseFloat(cs.getPropertyValue('--y'))||0,r=parseFloat(cs.getPropertyValue('--r'))||0,rest={rx:0,ry:0,l:0,sc:1,rr:r};
+  const enter=()=>{if(!c.classList.contains('set'))return;R=c.getBoundingClientRect();s=st.get(c)||{...rest,y,t:{}};s.t={rx:0,ry:0,l:-14,sc:1.04,rr:0};st.set(c,s);c.classList.add('hot');go()},leave=()=>{if(!s)return;c.classList.remove('hot');s.t={...rest};go()};
+  c.tabIndex=0;c.addEventListener('pointerenter',enter);c.addEventListener('focus',()=>{if(c.matches(':focus-visible'))enter()});c.addEventListener('blur',leave);
+  c.addEventListener('pointermove',e=>{if(!c.classList.contains('hot'))return;const x=(e.clientX-R.left)/R.width,v=(e.clientY-R.top)/R.height;s.t.ry=(x-.5)*14;s.t.rx=-(v-.5)*14;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',v*100+'%')});
+  c.addEventListener('pointerleave',leave)});
+if(!reduce){const D=[1,-1.4,.8,-1.1],P=[...new Set(cards.map(c=>c.parentElement))];
+  const py=()=>{pT=0;P.forEach(p=>{const r=p.getBoundingClientRect();if(r.bottom<-120||r.top>innerHeight+120)return;const k=Math.max(-1,Math.min(1,((r.top+r.height/2)/innerHeight-.5)*2));[...p.children].forEach((c,i)=>c.style.setProperty('--py',(k*D[i%4]*-26).toFixed(1)+'px'))})};
+  addEventListener('scroll',()=>{if(!pT)pT=requestAnimationFrame(py)},{passive:true});py()}}
+
+/* route: drawn by scroll, a rider dot travels it */
+{const w=document.querySelector('.reelwrap'),rt=w&&w.querySelector('.route'),pa=rt&&rt.querySelector('path');
+if(pa){const L=pa.getTotalLength(),dot=document.createElement('i');dot.className='rider';dot.setAttribute('aria-hidden','true');w.appendChild(dot);pa.style.strokeDasharray=100;let q=0;
+  const run=()=>{q=0;const r=w.getBoundingClientRect(),p=reduce?1:Math.max(0,Math.min(1,(innerHeight*.85-r.top)/(innerHeight*.55))),pt=pa.getPointAtLength(L*p);
+    pa.style.strokeDashoffset=100*(1-p);const a=rt.getBoundingClientRect();dot.style.transform=`translate(${a.left-r.left+pt.x*a.width/1200}px,${a.top-r.top+pt.y*a.height/160}px)`;dot.classList.toggle('on',!reduce&&p>0&&p<1)};
+  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(run)},{passive:true});addEventListener('resize',run);run()}}
 </script>
 </body>
 </html>
